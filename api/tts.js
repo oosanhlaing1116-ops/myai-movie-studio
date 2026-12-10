@@ -16,31 +16,21 @@ export default async function handler(req, res) {
     return res.status(413).json({ error: "စာသားရှည်လွန်းနေပါတယ်။ Recap ကို အပိုင်းတိုအဖြစ် ပြန်ထုတ်ပါ။" });
   }
 
-  // Split on sentence/paragraph boundaries so each TTS request remains small.
-  const sentences = text.split(/(?<=[။.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+  // Keep one sentence per audio segment so subtitle timing can follow real WAV durations.
+  const sentences = text.split(/(?<=[။.!?])\\s+|\\n+/).map(s => s.trim()).filter(Boolean);
   const chunks = [];
-  let current = "";
   for (const sentence of sentences) {
-    if (Buffer.byteLength(sentence, "utf8") > 3000) {
-      if (current) chunks.push(current);
-      current = "";
-      let part = "";
-      for (const char of sentence) {
-        if (Buffer.byteLength(part + char, "utf8") > 2500) {
-          if (part) chunks.push(part);
-          part = char;
-        } else part += char;
+    let part = "";
+    for (const char of sentence) {
+      if (Buffer.byteLength(part + char, "utf8") > 2200) {
+        if (part.trim()) chunks.push(part.trim());
+        part = char;
+      } else {
+        part += char;
       }
-      current = part;
-      continue;
     }
-    const candidate = current ? current + " " + sentence : sentence;
-    if (Buffer.byteLength(candidate, "utf8") > 3000) {
-      if (current) chunks.push(current);
-      current = sentence;
-    } else current = candidate;
+    if (part.trim()) chunks.push(part.trim());
   }
-  if (current) chunks.push(current);
 
   const audio = [];
   const model = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-tts";
@@ -84,7 +74,7 @@ export default async function handler(req, res) {
       if (!encoded) {
         return res.status(502).json({ error: "AI မှ အသံဖိုင် မရရှိခဲ့ပါ။" });
       }
-      audio.push(encoded);
+      audio.push({ text: chunk, data: encoded });
     }
     return res.status(200).json({ audio, format: "audio/wav", model });
   } catch (error) {
