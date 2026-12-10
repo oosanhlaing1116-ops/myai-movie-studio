@@ -30,5 +30,21 @@ footer{text-align:center;color:#777b91;font-size:12px;margin-top:30px}
 <script>
 let en=false;const copy={my:{headline:"သင့်စိတ်ကူးကို ရုပ်ရှင်အဖြစ် ဖန်တီးပါ",sub:"AI ရုပ်ရှင်ဖန်တီးမှုအတွက် သင့်ဇာတ်လမ်းကို စတင်ရေးသားပါ။",createTitle:"ရုပ်ရှင်ဖန်တီးရန်",promptLabel:"ဇာတ်လမ်းအကြောင်းအရာ",styleLabel:"ရုပ်ရှင်ပုံစံ",durationLabel:"ကြာချိန်",generate:"ရုပ်ရှင်ဖန်တီးရန်",status:"သတိပြုရန် - AI ဗီဒီယို API မချိတ်ဆက်ရသေးပါ။",paymentTitle:"ဈေးနှုန်းနှင့် အသုံးပြုခွင့်",perMovie:"/ ရုပ်ရှင်တစ်ပုဒ်",free:"အသုံးပြုသူတစ်ဦးလျှင် အခမဲ့တစ်ကြိမ် စမ်းသုံးခွင့်။ ထို့နောက် ရုပ်ရှင်တစ်ပုဒ်လျှင် RM 5 ပေးချေရမည်။",payNotice:"ငွေပေးချေမှုနှင့် အခမဲ့အသုံးပြုခွင့်ကို လုံခြုံစွာထိန်းချုပ်ရန် Server၊ User Login နှင့် Payment Gateway ချိတ်ဆက်ရန် လိုအပ်သည်။ ယခုစာမျက်နှာသည် UI နမူနာသာဖြစ်ပြီး ငွေမကောက်ခံပါ။"},en:{headline:"Turn your ideas into movies",sub:"Start by describing the story you want to create with AI.",createTitle:"Create a movie",promptLabel:"Story prompt",styleLabel:"Movie style",durationLabel:"Duration",generate:"Generate movie",status:"Notice: An AI video generation API is not connected yet.",paymentTitle:"Pricing and access",perMovie:"/ movie",free:"One free trial per user. After that, RM 5 is charged for each movie.",payNotice:"A secure server, user login, and payment gateway are required to enforce the free trial and payments. This page is a UI prototype and does not collect payments."}};
 function setLang(){let c=en?copy.en:copy.my;Object.keys(c).forEach(k=>{let el=document.getElementById(k);if(el)el.textContent=c[k]});document.getElementById("headline").textContent=c.headline;document.getElementById("sub").textContent=c.sub;document.getElementById("lang").textContent=en?"English / မြန်မာ":"မြန်မာ / EN"}
-document.getElementById("lang").onclick=()=>{en=!en;setLang()};document.getElementById("generate").onclick=()=>{const p=document.getElementById("prompt").value.trim();document.getElementById("status").textContent=p?(en?"Your story is saved in this page, but video generation is unavailable until an AI video API and backend are connected.":"ဇာတ်လမ်းစာသားကို ရရှိပါပြီ။ AI ဗီဒီယို API နှင့် Server မချိတ်ဆက်ရသေးသောကြောင့် ဗီဒီယို မထုတ်ပေးနိုင်သေးပါ။"):(en?"Please enter a story first.":"ဇာတ်လမ်းအကြောင်းအရာကို အရင်ရေးထည့်ပါ။")};
+document.getElementById("lang").onclick=()=>{en=!en;setLang()};
+const statusEl=document.getElementById("status"), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+document.getElementById("generate").onclick=async()=>{
+ const p=document.getElementById("prompt").value.trim(); if(!p){statusEl.textContent=en?"Enter a story first.":"ဇာတ်လမ်းရေးထည့်ပါ။";return}
+ const btn=document.getElementById("generate");btn.disabled=true;
+ statusEl.textContent=en?"Sending request...":"တောင်းဆိုမှု ပို့နေပါတယ်...";
+ try{
+  const prompt=p+" Style: "+document.getElementById("style").value+". Requested length: "+document.getElementById("duration").value+".";
+  const r=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
+  const job=await r.json();if(!r.ok)throw new Error(job.error||"Request failed");
+  let video=null;
+  for(let i=0;i<90;i++){await sleep(5000);const q=await fetch("/api/status?request_id="+encodeURIComponent(job.request_id));const d=await q.json();if(!q.ok)throw new Error(d.error||"Status failed");if(d.status==="COMPLETED"){video=d.video;break}statusEl.textContent=en?"Rendering video...":"ဗီဒီယို ဖန်တီးနေပါတယ်..."}
+  if(!video)throw new Error(en?"Still processing. Check again later.":"ဖန်တီးနေဆဲဖြစ်ပါတယ်။ နောက်မှပြန်စစ်ပါ။");
+  const url=video.url||video.video?.url;if(!url)throw new Error("No video URL returned");
+  statusEl.innerHTML=(en?"Video ready!":"ဗီဒီယို အသင့်ဖြစ်ပါပြီ။")+'<video controls playsinline style="width:100%;margin-top:12px;border-radius:12px" src="'+url+'"></video><br><a target="_blank" rel="noopener" style="color:#c4b5fd" href="'+url+'">'+(en?"Open / save MP4":"MP4 ဖွင့်/သိမ်းရန်")+'</a>';
+ }catch(e){statusEl.textContent=(en?"Error: ":"အမှား: ")+e.message}finally{btn.disabled=false}
+};
 </script></body></html>
