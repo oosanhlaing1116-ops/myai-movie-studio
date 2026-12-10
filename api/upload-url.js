@@ -45,7 +45,7 @@ export default async function handler(req, res) {
   const key = "incoming/" + randomUUID() + "." + ext;
   const host = R2_ACCOUNT_ID + ".r2.cloudflarestorage.com";
   const now = new Date();
-  const amzDate = now.toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}/, "");
+  const amzDate = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const date = amzDate.slice(0, 8);
   const scope = date + "/auto/s3/aws4_request";
   const canonicalUri = "/" + enc(R2_BUCKET_NAME) + "/" + key.split("/").map(enc).join("/");
