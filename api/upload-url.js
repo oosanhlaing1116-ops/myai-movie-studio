@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
 
-const MAX_BYTES = 5 * 1024 * 1024 * 1024;
+const MAX_BYTES = 1024 * 1024 * 1024;
 const TYPES = new Set(["video/mp4", "video/webm", "video/quicktime", "video/mpeg"]);
 
 function hmac(key, value) {
