@@ -34,16 +34,18 @@ export default async function handler(req, res) {
   }
 
   const { mimeType, fileSize } = req.body || {};
-  if (!TYPES.has(mimeType)) return res.status(400).json({ error: "Choose an MP4, WebM, MOV, or MPEG video." });
+  if (!TYPES.has(mimeType)) {
+    return res.status(400).json({ error: "Choose an MP4, WebM, MOV, or MPEG video." });
+  }
   if (!Number.isSafeInteger(fileSize) || fileSize < 1 || fileSize > MAX_BYTES) {
-    return res.status(413).json({ error: "Video must be between 1 byte and 5 GiB for this upload method." });
+    return res.status(413).json({ error: "Video must be between 1 byte and 1 GiB (1,073,741,824 bytes)." });
   }
 
   const ext = ({ "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov", "video/mpeg": "mpeg" })[mimeType];
   const key = "incoming/" + randomUUID() + "." + ext;
   const host = R2_ACCOUNT_ID + ".r2.cloudflarestorage.com";
   const now = new Date();
-  const amzDate = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const amzDate = now.toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}/, "");
   const date = amzDate.slice(0, 8);
   const scope = date + "/auto/s3/aws4_request";
   const canonicalUri = "/" + enc(R2_BUCKET_NAME) + "/" + key.split("/").map(enc).join("/");
@@ -55,7 +57,16 @@ export default async function handler(req, res) {
     "X-Amz-SignedHeaders": "host"
   };
   const canonicalQuery = Object.keys(params).sort().map(k => enc(k) + "=" + enc(params[k])).join("&");
-  const canonicalRequest = ["PUT", canonicalUri, canonicalQuery, "host:" + host + "\n", "host", "UNSIGNED-PAYLOAD"].join("\n");
+
+  // CanonicalHeaders already ends with a newline. Do not add a second blank
+  // line before SignedHeaders; that produces a signature R2 will reject.
+  const canonicalRequest =
+    "PUT\n" +
+    canonicalUri + "\n" +
+    canonicalQuery + "\n" +
+    "host:" + host + "\n" +
+    "host\n" +
+    "UNSIGNED-PAYLOAD";
   const stringToSign = ["AWS4-HMAC-SHA256", amzDate, scope, sha256(canonicalRequest)].join("\n");
   const signature = createHmac("sha256", signingKey(R2_SECRET_ACCESS_KEY, date)).update(stringToSign).digest("hex");
   const uploadUrl = "https://" + host + canonicalUri + "?" + canonicalQuery + "&X-Amz-Signature=" + signature;
