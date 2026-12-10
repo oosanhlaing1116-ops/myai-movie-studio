@@ -54,7 +54,7 @@ export default async function handler(req, res) {
 
     for (let attempt = 0; file.state === "PROCESSING" && attempt < 20; attempt++) {
       await sleep(1500);
-      const check = await fetch("https://generativelanguage.googleapis.com/v1beta/" + encodeURIComponent(uploadedName), {
+      const check = await fetch("https://generativelanguage.googleapis.com/v1beta/" + uploadedName, {
         headers: { "x-goog-api-key": apiKey }
       });
       const checkData = await check.json().catch(() => ({}));
@@ -107,10 +107,14 @@ export default async function handler(req, res) {
     });
   } finally {
     if (uploadedName) {
-      fetch("https://generativelanguage.googleapis.com/v1beta/" + encodeURIComponent(uploadedName), {
-        method: "DELETE",
-        headers: { "x-goog-api-key": apiKey }
-      }).catch(() => {});
+      try {
+        await fetch("https://generativelanguage.googleapis.com/v1beta/" + uploadedName, {
+          method: "DELETE",
+          headers: { "x-goog-api-key": apiKey }
+        });
+      } catch (cleanupError) {
+        console.error("Gemini temporary video cleanup failed:", cleanupError);
+      }
     }
   }
 }
