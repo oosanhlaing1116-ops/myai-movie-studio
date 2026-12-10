@@ -18,13 +18,16 @@ Optional: set `GEMINI_MODEL` to a model enabled for your Google AI Studio projec
 - AI recap draft from user-provided synopsis or story text.
 - Browser speech playback where supported.
 - Download recap text.
-- Local video preview.
+- Local video preview
+- Experimental direct video upload to Gemini for Burmese-language recap generation (MP4, WebM, MOV, MPEG; 3 MB limit)
+- Browser speech playback of generated Burmese recap where the device has a Burmese voice.
 
 ## Not yet implemented
 
 - Automatic movie lookup from title.
-- Upload processing, transcription, or automatic recap from video/audio.
-- Automatic subtitle generation or rendered recap video.
+- Large-video upload and long-movie processing (the current test endpoint is limited to 3 MB and may time out on longer clips).
+- Exporting a finished MP4 recap with embedded Burmese narration and subtitles; current video workflow returns recap text and optional browser speech only.
+- Automatic subtitle file generation.
 - User accounts and server-enforced one-free-use-per-user.
 - RM 5 payment collection, payment verification/webhooks, refunds, and customer history.
 - Automated copyright matching or legal clearance.
