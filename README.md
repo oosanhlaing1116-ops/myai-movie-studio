@@ -25,6 +25,13 @@ A Vercel-hosted movie recap prototype with Burmese-first recap writing, video an
 - Added `GET /api/health`, a safe configuration check that reports whether Gemini, Cloudflare R2, and FAL environment variables are present without exposing their values.
 - After deployment, open `/api/health` on the app domain to inspect configuration flags and the currently unavailable production capabilities. A successful health response does not mean video rendering, payments, or copyright scanning are implemented.
 
+## In-app diagnostics and source validation
+
+- The home page now includes a system-status panel that calls `GET /api/health` and shows whether Gemini, R2, and FAL environment variables are present.
+- The panel also explicitly reports that long-video processing, rendered MP4 export, payments, and fingerprint matching are unavailable until their backend services are implemented.
+- Added a GitHub Actions workflow at `.github/workflows/validate.yml` to check API and inline browser JavaScript syntax on pushes and pull requests.
+- A health check only verifies environment-variable presence; it does not validate credentials with providers or prove that an end-to-end job succeeds.
+
 ## Large-video upload foundation
 
 - Added `POST /api/upload-url`, which issues a short-lived, private Cloudflare R2 presigned PUT URL. The browser can upload directly to R2 instead of sending a large video through a Vercel Function.
