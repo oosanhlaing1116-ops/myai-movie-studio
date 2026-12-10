@@ -20,6 +20,11 @@ A Vercel-hosted movie recap prototype with Burmese-first recap writing, video an
 - Download an SRT subtitle file whose sentence time ranges are based on the actual duration of each generated narration segment.
 - Local video preview.
 
+## Deployment diagnostics
+
+- Added `GET /api/health`, a safe configuration check that reports whether Gemini, Cloudflare R2, and FAL environment variables are present without exposing their values.
+- After deployment, open `/api/health` on the app domain to inspect configuration flags and the currently unavailable production capabilities. A successful health response does not mean video rendering, payments, or copyright scanning are implemented.
+
 ## Large-video upload foundation
 
 - Added `POST /api/upload-url`, which issues a short-lived, private Cloudflare R2 presigned PUT URL. The browser can upload directly to R2 instead of sending a large video through a Vercel Function.
