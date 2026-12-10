@@ -14,7 +14,7 @@ A Vercel-hosted movie recap prototype with Burmese-first recap writing, video an
 
 - Burmese / English interface.
 - Recap text generation from a user-provided synopsis or script.
-- Upload and analyze a small video with Gemini; Burmese recap and an AI-suggested keep/omit edit decision list.
+- Upload a video up to 1 GiB directly to private Cloudflare R2 storage; AI analysis is not yet connected to this upload flow.
 - Download recap text and the edit decision list separately.
 - Generate Burmese AI narration as sentence-aligned WAV segments.
 - Download an SRT subtitle file whose sentence time ranges are based on the actual duration of each generated narration segment.
@@ -36,12 +36,12 @@ A Vercel-hosted movie recap prototype with Burmese-first recap writing, video an
 
 - Added `POST /api/upload-url`, which issues a short-lived, private Cloudflare R2 presigned PUT URL. The browser can upload directly to R2 instead of sending a large video through a Vercel Function.
 - Required Vercel environment variables: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and `R2_BUCKET_NAME`. Create a private R2 bucket and an R2 API token with object write permission. Never put these credentials in browser code or GitHub.
-- The endpoint currently supports a single PUT up to 5 GiB and returns a 15-minute upload URL. Larger files need an S3 multipart upload flow.
+- The endpoint enforces a 1 GiB maximum single PUT and returns a 15-minute upload URL.
 - This endpoint is infrastructure only: it does not yet start AI analysis or MP4 rendering. The front end and a durable background processing worker still need to be connected.
 
 ## Important current limits
 
-- The existing video recap UI still has a 3 MB prototype limit until the R2 upload flow and worker are integrated. This is not yet a 90-minute end-to-end workflow.
+- The previous small Base64 upload path has been retired. The video upload UI now uses the R2 direct-upload flow and enforces a 1 GiB limit. R2 credentials and bucket CORS must be configured for browser uploads to succeed. This is upload testing only, not a 90-minute AI recap workflow.
 - The AI edit decision list is guidance only. The app does not yet cut, join, or render the uploaded source video.
 - WAV narration segments and the SRT file are separate outputs. A final MP4 with the selected source clips, Burmese narration, embedded/synchronized subtitles, transitions, and licensed background music is not implemented yet.
 - Subtitle timing follows each generated narration segment's measured duration; it is sentence-level timing, not word-level karaoke timing.
