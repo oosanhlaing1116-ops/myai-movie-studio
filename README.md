@@ -1,23 +1,32 @@
-# MY AI MOVIE STUDIO
+# MY AI MOVIE RECAP
 
-Front-end and API intended to deploy together on Vercel.
+This project is a Vercel-hosted movie recap writing app.
 
-## fal.ai setup
+## Gemini AI setup
 
-1. Import this GitHub repository into Vercel.
-2. In Vercel Project Settings → Environment Variables, add `FAL_KEY` with your fal.ai API key.
-3. Redeploy after adding the variable.
-4. Open your Vercel deployment URL. The browser calls the same-origin `/api/generate` and `/api/status` routes.
+1. Create a Gemini API key in Google AI Studio: https://aistudio.google.com/app/apikey
+2. In Vercel, open this project → Settings → Environment Variables.
+3. Add `GEMINI_API_KEY` and paste the key as its value. Keep it private; never add it to HTML, JavaScript, or GitHub.
+4. Enable it for Production (and Preview if needed), save, then redeploy the latest deployment.
+5. The app calls the server-side `POST /api/recap` route. The API key is not sent to the browser.
 
-Never put the fal API key in HTML, JavaScript, or GitHub.
+Optional: set `GEMINI_MODEL` to a model enabled for your Google AI Studio project. The default is `gemini-2.5-flash`.
 
-## API routes
+## Current features
 
-- `POST /api/generate` with JSON `{"prompt":"..."}` queues a Kling 2.6 Pro text-to-video job.
-- `GET /api/status?request_id=...` checks the job and returns the completed video URL.
+- Burmese / English interface.
+- AI recap draft from user-provided synopsis or story text.
+- Browser speech playback where supported.
+- Download recap text.
+- Local video preview.
 
-fal.ai generation consumes prepaid credits. Review current model pricing before use.
+## Not yet implemented
 
-## Not production-ready for paid customers
+- Automatic movie lookup from title.
+- Upload processing, transcription, or automatic recap from video/audio.
+- Automatic subtitle generation or rendered recap video.
+- User accounts and server-enforced one-free-use-per-user.
+- RM 5 payment collection, payment verification/webhooks, refunds, and customer history.
+- Automated copyright matching or legal clearance.
 
-User login, a database-backed one-free-generation-per-user limit, RM 5 payment collection, verified payment webhooks, refunds, abuse prevention, and persistent job history are not implemented. Do not charge users until these are built and tested. RM 5 may not cover the provider generation cost.
+The app must not claim a movie is copyright-free based only on a recap. Use content you own or have permission to use. Do not charge customers until authentication, usage limits, payments, provider costs, and failure handling are implemented and tested.
