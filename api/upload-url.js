@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 
 const MAX_BYTES = 5 * 1024 * 1024 * 1024;
 const TYPES = new Set(["video/mp4", "video/webm", "video/quicktime", "video/mpeg"]);
@@ -7,7 +7,6 @@ function hmac(key, value) {
   return createHmac("sha256", key).update(value, "utf8").digest();
 }
 function sha256(value) {
-  const { createHash } = require("node:crypto");
   return createHash("sha256").update(value).digest("hex");
 }
 function enc(value) {
