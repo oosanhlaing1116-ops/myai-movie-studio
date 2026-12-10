@@ -17,7 +17,7 @@ export default async function handler(req, res) {
   }
 
   // Keep one sentence per audio segment so subtitle timing can follow real WAV durations.
-  const sentences = text.split(/(?<=[။.!?])\\s+|\\n+/).map(s => s.trim()).filter(Boolean);
+  const sentences = text.split(/(?<=[။.!?])\s*|\n+/).map(s => s.trim()).filter(Boolean);
   const chunks = [];
   for (const sentence of sentences) {
     let part = "";
